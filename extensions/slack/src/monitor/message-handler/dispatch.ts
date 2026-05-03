@@ -100,7 +100,13 @@ const UNICODE_TO_SLACK: Record<string, string> = {
 };
 
 function toSlackEmojiName(emoji: string): string {
-  const trimmed = emoji.trim().replace(/^:+|:+$/g, "");
+  let trimmed = emoji.trim();
+  while (trimmed.startsWith(":")) {
+    trimmed = trimmed.slice(1);
+  }
+  while (trimmed.endsWith(":")) {
+    trimmed = trimmed.slice(0, -1);
+  }
   return UNICODE_TO_SLACK[trimmed] ?? trimmed;
 }
 
@@ -898,9 +904,11 @@ export async function dispatchPreparedSlackMessage(prepared: PreparedSlackMessag
     if (previous === escaped) {
       return;
     }
-    previewToolProgressLines = [...previewToolProgressLines, escaped].slice(
-      -resolveChannelProgressDraftMaxLines(account.config),
-    );
+    previewToolProgressLines.push(escaped);
+    const maxProgressLines = resolveChannelProgressDraftMaxLines(account.config);
+    if (previewToolProgressLines.length > maxProgressLines) {
+      previewToolProgressLines.splice(0, previewToolProgressLines.length - maxProgressLines);
+    }
     draftStream.update(
       formatChannelProgressDraftText({
         entry: account.config,
