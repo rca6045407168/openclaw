@@ -488,9 +488,11 @@ export const dispatchTelegramMessage = async ({
     if (previous === normalized) {
       return;
     }
-    previewToolProgressLines = [...previewToolProgressLines, normalized].slice(
-      -resolveChannelProgressDraftMaxLines(telegramCfg),
-    );
+    previewToolProgressLines.push(normalized);
+    const maxProgressLines = resolveChannelProgressDraftMaxLines(telegramCfg);
+    if (previewToolProgressLines.length > maxProgressLines) {
+      previewToolProgressLines.splice(0, previewToolProgressLines.length - maxProgressLines);
+    }
     const previewText = formatChannelProgressDraftText({
       entry: telegramCfg,
       lines: previewToolProgressLines,
